@@ -1,0 +1,59 @@
+
+import controlP5.*;
+
+ControlP5 cp5;
+PFont font;
+
+void setup() {
+  size(500, 235);
+  
+  font = createFont("Source Code Pro", 14);
+  cp5 = new ControlP5(this);
+  
+  cp5.setFont(font);
+  cp5.addButton("submit").setPosition(440, 5).setSize(55, 20).setColorBackground(color(255,100)).setColorForeground(color(255,192)).setCaptionLabel("Submit").getCaptionLabel().toUpperCase(false);
+  cp5.addTextfield("input").setPosition(5, 5).setSize(435, 20).setColorBackground(color(255,100)).setColorForeground(color(255,192)).setLabel("");
+  cp5.addTextarea("output").setPosition(5, 45).setSize(width - 10, height - 50).setColorBackground(color(255,100)).setColorForeground(color(255,192));
+  
+  textAlign(LEFT, TOP);
+  textFont(font);
+}
+
+void draw() {
+  background(30);
+  
+  text("Output:", 5, 30);
+}
+
+void printOutput(String text) {
+  cp5.get(Textarea.class, "output").setText(cp5.get(Textarea.class, "output").getText() + text + "\n");
+}
+
+void input(String s) {
+  printOutput("> " + s);
+  
+  Parser p = new Parser(s);
+  
+  Term term = p.parse();
+  
+  if(term == null) {
+    printOutput(p.status);
+    return;
+  }
+  
+  Term[] trace = reduceTrace(term);
+  
+  if(trace.length == 1) {
+    printOutput(" --> " + trace[0]);
+  } else {
+    for(int i = 1; i < trace.length; i++) {
+      printOutput(" --> " + trace[i]);
+    }
+  }
+  
+  cp5.get(Textfield.class, "input").setText(trace[trace.length - 1].toString());
+}
+
+void submit() {
+  input(cp5.get(Textfield.class, "input").getText());
+}
